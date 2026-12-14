@@ -154,10 +154,12 @@ func CheckSignature(installationID int64) error {
 // ExistRunnerReleases check exist of runner file
 func ExistRunnerReleases(runnerVersion string) error {
 	releasesURL := fmt.Sprintf("https://github.com/actions/runner/releases/tag/%s", runnerVersion)
-	resp, err := http.Get(releasesURL)
+	client := newGitHubHTTPClient(http.DefaultTransport)
+	resp, err := client.Get(releasesURL)
 	if err != nil {
-		return fmt.Errorf("failed to GET from %s: %w", releasesURL, ErrNotFound)
+		return fmt.Errorf("failed to GET from %s: %w", releasesURL, err)
 	}
+	defer resp.Body.Close()
 
 	if resp.StatusCode == http.StatusOK {
 		return nil
@@ -186,6 +188,7 @@ func ExistGitHubRepository(scope string, accessToken string) error {
 	if err != nil {
 		return fmt.Errorf("failed to do request: %w", err)
 	}
+	defer resp.Body.Close()
 
 	if resp.StatusCode == http.StatusOK {
 		return nil
